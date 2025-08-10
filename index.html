@@ -1,0 +1,411 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2575.6">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+    span.s1 {font: 12.0px 'Apple Color Emoji'}
+  </style>
+</head>
+<body>
+<p class="p1">&lt;!DOCTYPE html&gt;</p>
+<p class="p1">&lt;html lang="en"&gt;</p>
+<p class="p1">&lt;head&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;meta charset="UTF-8"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;title&gt;PPFs by Sector and Project Stage&lt;/title&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;script src="https://cdn.tailwindcss.com"&gt;&lt;/script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;script src="https://d3js.org/d3.v7.min.js"&gt;&lt;/script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"&gt;&lt;/script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"&gt;&lt;/script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;style&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&amp;display=swap');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>body {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>font-family: 'Roboto', 'Avenir', sans-serif;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>font-weight: 300;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.axis-label, .legend-label, .title, .tick text {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>font-family: 'Roboto', 'Avenir', sans-serif;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>font-weight: 300;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.tooltip {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>position: absolute;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>text-align: left;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>padding: 12px;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>font-size: 14px;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>background: #fff;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>border: 1px solid #ccc;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>border-radius: 8px;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>pointer-events: none;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>opacity: 0;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>transition: opacity 0.2s;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>max-width: 350px;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>max-height: 400px;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>overflow-y: auto;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>box-shadow: 0 4px 6px rgba(0,0,0,0.1);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>z-index: 10;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.tooltip ol {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>list-style-position: inside;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>padding-left: 0;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>margin-top: 8px;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.tooltip li {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>margin-bottom: 4px;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>#country-filter, #export-btn, #analyze-trends-btn, #filter-type, #filter-value {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>font-family: 'Roboto', 'Avenir', sans-serif;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>font-weight: 300;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.modal-overlay {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>position: fixed;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>top: 0;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>left: 0;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>width: 100%;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>height: 100%;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>background-color: rgba(0,0,0,0.5);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>display: flex;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>justify-content: center;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>align-items: center;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>z-index: 1000;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.modal-content {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>background: white;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>padding: 2rem;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>border-radius: 0.5rem;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>width: 90%;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>max-width: 600px;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>max-height: 90vh;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>overflow-y: auto;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.loader {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>border: 4px solid #f3f3f3;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>border-top: 4px solid #3498db;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>border-radius: 50%;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>width: 30px;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>height: 30px;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>animation: spin 1s linear infinite;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>margin: 1rem auto;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>@keyframes spin {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>0% { transform: rotate(0deg); }</p>
+<p class="p1"><span class="Apple-converted-space">            </span>100% { transform: rotate(360deg); }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.loading-text {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>text-align: center;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>font-size: 1.2rem;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>color: #666;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>#visualization {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>width: 100%;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>height: auto;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.tile, .label {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>transition: all 0.2s ease-in-out;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/style&gt;</p>
+<p class="p1">&lt;/head&gt;</p>
+<p class="p1">&lt;body class="bg-gray-50 flex items-center justify-center min-h-screen p-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="main-container" class="w-full max-w-screen-2xl mx-auto p-4 bg-gray-50"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;!-- Controls --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="mb-4 flex justify-center items-center flex-wrap gap-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;label for="filter-type" class="mr-2 self-center text-sm"&gt;Filter by:&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;select id="filter-type" class="p-2 border rounded-md bg-white shadow-sm"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;option value="Country"&gt;Country&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;option value="Region"&gt;Region&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;option value="Income Level"&gt;Income Level&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/select&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;select id="filter-value" class="p-2 border rounded-md bg-white shadow-sm"&gt;&lt;/select&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;button id="analyze-trends-btn" class="p-2 border-2 border-[#3c4799] rounded-md bg-gray-100 text-gray-700 hover:bg-gray-200 shadow-sm flex items-center space-x-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;span&gt;<span class="s1">✨</span> Analyze Trends&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;button id="export-btn" class="p-2 border border-gray-300 rounded-md bg-gray-100 text-gray-600 hover:bg-gray-200 shadow-sm flex items-center space-x-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"&gt;&lt;path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /&gt;&lt;/svg&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;span&gt;Export&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div id="visualization" class="bg-white p-6 rounded-lg shadow-lg w-full relative"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">             </span>&lt;div id="loading-indicator" class="loading-text"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="loader mx-auto"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;p&gt;Loading data from Airtable...&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;!-- *** UPDATED: Modal is now for the PPF List *** --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="ppf-list-modal" class="modal-overlay hidden"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="modal-content"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;h2 id="modal-title" class="text-xl font-bold mb-2"&gt;&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;p id="modal-subtitle" class="text-sm text-gray-600 mb-4"&gt;&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div id="ppf-list-output" class="mt-4 p-4 border rounded bg-gray-50 min-h-[100px] max-h-[50vh] overflow-y-auto"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;!-- PPF list will be injected here --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;button id="close-modal-btn" class="mt-4 w-full p-2 border rounded-md bg-gray-200 hover:bg-gray-300"&gt;Close&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="trend-analysis-modal" class="modal-overlay hidden"&gt;&lt;div class="modal-content"&gt;&lt;h2 id="trend-modal-title" class="text-xl font-bold mb-4"&gt;&lt;/h2&gt;&lt;div id="trend-analysis-output" class="p-4 border rounded bg-gray-50 min-h-[200px]"&gt;&lt;/div&gt;&lt;button id="close-trend-modal-btn" class="mt-4 w-full p-2 border rounded-md bg-gray-200 hover:bg-gray-300"&gt;Close&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>// --- Configuration &amp; Global State ---</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const sectorLevels = ["Energy efficiency", "Renewable energy", "Water and sanitation", "Solid waste management", "Green and affordable housing", "Multi-sectoral area based development", "Nature-based solutions, biodiversity and urban green spaces", "Early warning systems and emergency operations, health and social protection", "Infrastructural disaster resilience", "Smart city technologies", "Transport and mobility"];</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const sectorDisplayNameMap = {"Nature-based solutions, biodiversity and urban green spaces": "Nature-based Solutions, etc.", "Early warning systems and emergency operations, health and social protection": "Early Warning Systems, etc.", "Multi-sectoral area based development": "Multi-sectoral development"};</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const projectStageLevels = ["Structuring and\nTransactions", "Feasibility", "Pre-feasibility", "Concept/design/scoping", "Urban Planning/\nClimate Strategy Preparation", "Enabling Environment\nDevelopment"];</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const projectStageMap = {"Structuring and Transactions": "Structuring and\nTransactions", "Feasibility": "Feasibility", "Pre-feasibility": "Pre-feasibility", "Concept/design/scoping": "Concept/design/scoping", "Urban Planning/ Climate Strategy Preparation": "Urban Planning/\nClimate Strategy Preparation", "Enabling Environment Development": "Enabling Environment\nDevelopment"};</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const validProjectStages = Object.keys(projectStageMap);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const colorPalette = ["#E6E8F2", "#BFC3E0", "#99A0D3", "#6C74B3", "#3c4799"];</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let masterData = [];</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let currentHeatmapData = [];</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let countryDetails = { countries: [], regions: [], incomeLevels: [] };</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// --- Airtable Configuration ---</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const AIRTABLE_API_KEY = "patjiSUfmkXK7TAtJ.aee14f6849eb38d1d12ca8702660b710c593baf76453f41090e972aafdbdc23a";</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const AIRTABLE_BASE_ID = "appeN0AlhZ4xUvusl";</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const AIRTABLE_PPF_TABLE_NAME = "PPFs";</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const AIRTABLE_COUNTRIES_TABLE_NAME = "Countries";<span class="Apple-converted-space"> </span></p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// --- Airtable Data Fetching ---</p>
+<p class="p1"><span class="Apple-converted-space">    </span>async function fetchAirtableTable(tableName) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>let allRecords = [];</p>
+<p class="p1"><span class="Apple-converted-space">        </span>let offset = null;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const url = new URL(`https://api.airtable.com/v0/${AIRTABLE_BASE_ID}/${tableName}`);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>do {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const params = new URLSearchParams({ pageSize: 100 });</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (offset) params.set('offset', offset);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>url.search = params.toString();</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const response = await fetch(url, { headers: { 'Authorization': `Bearer ${AIRTABLE_API_KEY}` } });</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (!response.ok) throw new Error(`Airtable API request failed for table ${tableName}: ${response.statusText}`);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const data = await response.json();</p>
+<p class="p1"><span class="Apple-converted-space">            </span>allRecords = allRecords.concat(data.records);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>offset = data.offset;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>} while (offset);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>return allRecords;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>async function fetchAndProcessData() {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const countryRecords = await fetchAirtableTable(AIRTABLE_COUNTRIES_TABLE_NAME);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const countryDataMap = new Map();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>countryRecords.forEach(record =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>countryDataMap.set(record.id, {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>name: record.fields.Country,</p>
+<p class="p1"><span class="Apple-converted-space">                </span>region: record.fields['Region (WB)'],</p>
+<p class="p1"><span class="Apple-converted-space">                </span>incomeLevel: record.fields['Income Level']</p>
+<p class="p1"><span class="Apple-converted-space">            </span>});<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>const ppfRecords = await fetchAirtableTable(AIRTABLE_PPF_TABLE_NAME);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (ppfRecords.length &gt; 0) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>console.log("First PPF record from Airtable for debugging:", ppfRecords[0].fields);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>return ppfRecords.map(record =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const countryIds = record.fields.Countries || [];</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const countries = countryIds.map(id =&gt; countryDataMap.get(id)).filter(Boolean);<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span>return {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>name: record.fields.Name,</p>
+<p class="p1"><span class="Apple-converted-space">                </span>sectors: record.fields.Sector || [],</p>
+<p class="p1"><span class="Apple-converted-space">                </span>stages: record.fields['Project Stages'] || [],<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                </span>countries: countries,</p>
+<p class="p1"><span class="Apple-converted-space">                </span>status: record.fields.Status</p>
+<p class="p1"><span class="Apple-converted-space">            </span>};</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}).filter(d =&gt; d.status === 'Active' &amp;&amp; d.sectors.length &gt; 0 &amp;&amp; d.stages.length &gt; 0 &amp;&amp; d.countries.length &gt; 0);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// --- D3.js Visualization Setup ---</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const margin = { top: 80, right: 50, bottom: 220, left: 200 };</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const fullWidth = 1600;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const fullHeight = 900;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const width = fullWidth - margin.left - margin.right;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const height = fullHeight - margin.top - margin.bottom;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const svg = d3.select("#visualization").append("svg").style("display", "none").attr("viewBox", `0 0 ${fullWidth} ${fullHeight}`).attr("preserveAspectRatio", "xMidYMid meet").append("g").attr("transform", `translate(${margin.left},${margin.top})`);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const x = d3.scaleBand().range([0, width]).domain(sectorLevels).padding(0.05);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const y = d3.scaleBand().range([height, 0]).domain(projectStageLevels).padding(0.05);</p>
+<p class="p2"><span class="Apple-converted-space">    </span></p>
+<p class="p1"><span class="Apple-converted-space">    </span>svg.append("g").attr("transform", `translate(0, ${height})`).call(d3.axisBottom(x).tickFormat(d =&gt; sectorDisplayNameMap[d] || d)).selectAll("text").attr("transform", "translate(-10,0)rotate(-45)").style("text-anchor", "end").style("font-size", "14px").call(wrap, 150);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>svg.append("g").call(d3.axisLeft(y)).selectAll("text").style("font-size", "14px").each(function() { const t = d3.select(this); const l = t.text().split('\n'); t.text(null); l.forEach((line, i) =&gt; t.append("tspan").attr("x", -10).attr("dy", i &gt; 0 ? "1.1em" : 0).text(line)); });</p>
+<p class="p1"><span class="Apple-converted-space">    </span>svg.append("text").attr("class", "title").attr("x", width / 2).attr("y", -40).attr("text-anchor", "middle").style("font-size", "24px").text("PPFs by Sector and Project Stage");</p>
+<p class="p2"><span class="Apple-converted-space">    </span></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const legendWidth = width / 4 * 0.6;<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const legendHeight = 27;<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const legend = svg.append("g").attr("class", "legend").attr("transform", `translate(${width - legendWidth}, -60)`);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const gradient = legend.append("defs").append("linearGradient").attr("id", "legend-gradient").attr("x1", "0%").attr("y1", "0%").attr("x2", "100%").attr("y2", "0%");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>gradient.selectAll("stop").data(colorPalette).enter().append("stop").attr("offset", (d,i) =&gt; i/(colorPalette.length-1)).attr("stop-color", d =&gt; d);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>legend.append("rect").attr("width", legendWidth).attr("height", legendHeight).style("fill", "url(#legend-gradient)");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const legendScale = d3.scaleLinear().range([0, legendWidth]);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const legendAxisGroup = legend.append("g").attr("transform", `translate(0, ${legendHeight})`);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>legend.append("text").attr("class", "legend-label").attr("x", legendWidth / 2).attr("y", -8).style("text-anchor", "middle").text("No. of PPFs");</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// --- Update Function ---</p>
+<p class="p1"><span class="Apple-converted-space">    </span>function update(filterType, filterValue) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>let filteredProjects = masterData;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (!filterValue.startsWith("All")) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const propertyMap = {'Country': 'name', 'Region': 'region', 'Income Level': 'incomeLevel'};</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const filterKey = propertyMap[filterType];</p>
+<p class="p1"><span class="Apple-converted-space">            </span>filteredProjects = masterData.filter(p =&gt; p.countries.some(c =&gt; c[filterKey] &amp;&amp; c[filterKey].trim().toLowerCase() === filterValue.trim().toLowerCase()));</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>let processedData = [];</p>
+<p class="p1"><span class="Apple-converted-space">        </span>filteredProjects.forEach(proj =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const sectors = Array.isArray(proj.sectors) ? proj.sectors : [proj.sectors];</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const stages = Array.isArray(proj.stages) ? proj.stages : [proj.stages];</p>
+<p class="p2"><span class="Apple-converted-space">            </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span>sectors.forEach(sector =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>stages.forEach(stage =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>if (projectStageMap[stage]) {</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>processedData.push({ sector: sector, stage: projectStageMap[stage], name: proj.name });</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">                </span>});</p>
+<p class="p1"><span class="Apple-converted-space">            </span>});</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>const countsAndNames = d3.rollup(processedData, v =&gt; v.map(d =&gt; d.name), d =&gt; d.sector, d =&gt; d.stage);</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>let heatmapData = [];</p>
+<p class="p1"><span class="Apple-converted-space">        </span>sectorLevels.forEach(sector =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>projectStageLevels.forEach(stage =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>const names = countsAndNames.get(sector)?.get(stage) || [];</p>
+<p class="p1"><span class="Apple-converted-space">                </span>heatmapData.push({<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                    </span>sector: sector,<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                    </span>stage: stage,<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                    </span>count: names.length,</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>names: names</p>
+<p class="p1"><span class="Apple-converted-space">                </span>});</p>
+<p class="p1"><span class="Apple-converted-space">            </span>});</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p1"><span class="Apple-converted-space">        </span>currentHeatmapData = heatmapData;</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>const maxCount = d3.max(heatmapData, d =&gt; d.count) || 1;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const color = d3.scaleSequential().interpolator(d3.interpolateRgbBasis(colorPalette)).domain([0, maxCount]);</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>const t = svg.transition().duration(750);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const cells = svg.selectAll(".cell").data(heatmapData, d =&gt; d.sector + ':' + d.stage);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const enteredCells = cells.enter().append("g").attr("class", "cell");</p>
+<p class="p1"><span class="Apple-converted-space">        </span>enteredCells.append("rect").attr("class", "tile").attr("x", d =&gt; x(d.sector)).attr("y", d =&gt; y(d.stage)).attr("width", x.bandwidth()).attr("height", y.bandwidth()).style("stroke-width", 0.2).style("stroke", "white").style("fill", "#E6E8F2");</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>enteredCells.append("text").attr("class", "label").attr("x", d =&gt; x(d.sector) + x.bandwidth() / 2).attr("y", d =&gt; y(d.stage) + y.bandwidth() / 2).attr("text-anchor", "middle").attr("dy", "0.35em").style("font-family", "'Roboto', 'Avenir', sans-serif").style("font-weight", 300).style("font-size", "14px").style("pointer-events", "none").text(0).style("fill", "#4A4A4A");</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>const allCells = enteredCells.merge(cells);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>allCells.select(".tile").transition(t).style("fill", d =&gt; color(d.count));</p>
+<p class="p1"><span class="Apple-converted-space">        </span>allCells.select(".label").transition(t).text(d =&gt; d.count).style("fill", d =&gt; d.count &lt;= 5 ? "#4A4A4A" : "white");</p>
+<p class="p1"><span class="Apple-converted-space">        </span>allCells.on("click", (event, d) =&gt; showPPFListModal(d)).on("mouseover", mouseover).on("mouseleave", mouseleave);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>legendScale.domain([0, maxCount]);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const legendAxis = d3.axisBottom(legendScale).ticks(Math.min(maxCount, 4)).tickSize(5);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>legendAxisGroup.transition(t).call(legendAxis);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// --- Interactivity &amp; Modal Functions ---</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const mouseover = function(event, d) { d3.select(this).select('.tile').style('fill', 'black'); d3.select(this).select('.label').style('fill', 'white').style('font-weight', '700'); };</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const mouseleave = function(event, d) { const color = d3.scaleSequential().interpolator(d3.interpolateRgbBasis(colorPalette)).domain([0, d3.max(currentHeatmapData, d =&gt; d.count) || 1]); d3.select(this).select('.tile').style('fill', color(d.count)); d3.select(this).select('.label').style('fill', d.count &lt;= 5 ? "#4A4A4A" : "white").style('font-weight', '300'); };</p>
+<p class="p2"><span class="Apple-converted-space">    </span></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const ppfListModal = document.getElementById('ppf-list-modal');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const trendModal = document.getElementById('trend-analysis-modal');</p>
+<p class="p2"><span class="Apple-converted-space">    </span></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// *** UPDATED: Click now shows the PPF list modal ***</p>
+<p class="p1"><span class="Apple-converted-space">    </span>function showPPFListModal(d) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (d.count === 0) return; // Don't open modal for empty cells</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('modal-title').innerText = `${d.count} PPFs Found`;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('modal-subtitle').innerText = `${d.sector} - ${d.stage.replace("\n", " ")}`;</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>const outputDiv = document.getElementById('ppf-list-output');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>let listContent = '&lt;ol class="list-decimal list-inside"&gt;';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>d.names.forEach(name =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>listContent += `&lt;li class="mb-2"&gt;${name}&lt;/li&gt;`;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p1"><span class="Apple-converted-space">        </span>listContent += '&lt;/ol&gt;';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>outputDiv.innerHTML = listContent;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>ppfListModal.classList.remove('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><span class="Apple-converted-space">    </span></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function showTrendModal() { const selectedCountry = d3.select("#filter-value").property("value") || "Global"; document.getElementById('trend-modal-title').innerText = `Trend Analysis`; trendModal.classList.remove('hidden'); generateTrendAnalysis(); }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>function closeModal() { ppfListModal.classList.add('hidden'); trendModal.classList.add('hidden'); }</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// --- Gemini API Call ---</p>
+<p class="p1"><span class="Apple-converted-space">    </span>async function generateTrendAnalysis() { const outputDiv = document.getElementById('trend-analysis-output'); outputDiv.innerHTML = '&lt;div class="loader"&gt;&lt;/div&gt;'; const filterType = d3.select("#filter-type").property("value"); const filterValue = d3.select("#filter-value").property("value"); const countryContext = filterValue.startsWith('All') ? 'Global' : filterValue; const dataForPrompt = currentHeatmapData.filter(d =&gt; d.count &gt; 0).map(d =&gt; `${d.sector},${d.stage.replace("\n", " ")},${d.count}`).join('\n'); const prompt = `Here are the key trends in PPF support across sectors and stages in ${countryContext}:\n\nBased on the following data, where each number represents the count of PPFs supporting a sector/stage combination, provide a nuanced analysis.\n---\n${dataForPrompt}\n---\nStructure your response in two sections using markdown: "### Key Trends" and "### Implications for Project Pipeline".\n\nUnder "Key Trends":\n- Identify the top 2-3 sectors with the most PPF support.\n- For these key sectors, specify which project stages (e.g., Feasibility, Structuring) show the highest concentration of support.\n- Integrate key numbers directly into your analysis sentences. Do NOT sum up numbers; refer to the counts in individual cells.\n\nUnder "Implications for Project Pipeline":\n- Briefly explain what the concentration of support might mean for the pipeline of projects in those areas.\n- Point out any sectors or stages with notably low PPF support and discuss whether this might suggest a limited pipeline or a lack of institutional appetite for project preparation.\n\nKeep the entire analysis concise, analytical, and presented in bullet points under each heading.`; try { const text = await callGemini(prompt); const intro = `Here are the key trends in PPF support across sectors and stages in **${countryContext}**:\n\n`; outputDiv.innerHTML = marked.parse(intro + text); } catch (error) { console.error('Error generating trend analysis:', error); outputDiv.innerText = 'An error occurred while generating the analysis.'; } }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>async function callGemini(prompt) { const apiKey = ""; const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`; const payload = { contents: [{ parts: [{ text: prompt }] }] }; const response = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }); if (!response.ok) throw new Error(`API request failed with status ${response.status}`); const result = await response.json(); if (result.candidates &amp;&amp; result.candidates.length &gt; 0 &amp;&amp; result.candidates[0].content.parts.length &gt; 0) { return result.candidates[0].content.parts[0].text; } throw new Error('The model returned an empty response.'); }</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// --- Initial Setup &amp; Event Listeners ---</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const filterTypeSelect = d3.select("#filter-type");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const filterValueSelect = d3.select("#filter-value");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById('close-modal-btn').addEventListener('click', closeModal);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById('close-trend-modal-btn').addEventListener('click', closeModal);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById('analyze-trends-btn').addEventListener('click', showTrendModal);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById("export-btn").addEventListener("click", function() { const selectedFilter = d3.select("#filter-value").property("value") || "All_Countries"; const filename = `SectorStageHeatmap_${selectedFilter.replace(/, | /g, '_')}.jpg`; html2canvas(document.getElementById("visualization"), { scale: 3, useCORS: true, backgroundColor: '#ffffff' }).then(canvas =&gt; { const a = document.createElement('a'); a.href = canvas.toDataURL("image/jpeg", 1.0); a.download = filename; document.body.appendChild(a); a.click(); document.body.removeChild(a); }); });</p>
+<p class="p2"><span class="Apple-converted-space">    </span></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// --- Main App Initialization ---</p>
+<p class="p1"><span class="Apple-converted-space">    </span>async function initializeApp() {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>try {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>masterData = await fetchAndProcessData();</p>
+<p class="p2"><span class="Apple-converted-space">            </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span>countryDetails.countries = Array.from(new Set(masterData.flatMap(p =&gt; p.countries.map(c =&gt; c.name)))).sort();</p>
+<p class="p1"><span class="Apple-converted-space">            </span>countryDetails.regions = Array.from(new Set(masterData.flatMap(p =&gt; p.countries.map(c =&gt; c.region)))).sort();</p>
+<p class="p1"><span class="Apple-converted-space">            </span>countryDetails.incomeLevels = Array.from(new Set(masterData.flatMap(p =&gt; p.countries.map(c =&gt; c.incomeLevel)))).sort();</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>function populateFilterValues(selectedType) {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>let options = [];</p>
+<p class="p1"><span class="Apple-converted-space">                </span>let allOptionText = "";</p>
+<p class="p1"><span class="Apple-converted-space">                </span>if (selectedType === 'Country') { options = countryDetails.countries; allOptionText = "All Countries"; }<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                </span>else if (selectedType === 'Region') { options = countryDetails.regions; allOptionText = "All Regions"; }<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                </span>else if (selectedType === 'Income Level') { options = countryDetails.incomeLevels; allOptionText = "All Income Levels"; }</p>
+<p class="p2"><span class="Apple-converted-space">                </span></p>
+<p class="p1"><span class="Apple-converted-space">                </span>filterValueSelect.selectAll('option').remove();</p>
+<p class="p1"><span class="Apple-converted-space">                </span>filterValueSelect.append("option").text(allOptionText);</p>
+<p class="p1"><span class="Apple-converted-space">                </span>options.forEach(opt =&gt; filterValueSelect.append("option").text(opt));</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>filterTypeSelect.on("change", function() {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>const selectedType = d3.select(this).property("value");</p>
+<p class="p1"><span class="Apple-converted-space">                </span>populateFilterValues(selectedType);</p>
+<p class="p1"><span class="Apple-converted-space">                </span>update(selectedType, filterValueSelect.property("value"));</p>
+<p class="p1"><span class="Apple-converted-space">            </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>filterValueSelect.on("change", function() {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>const selectedType = filterTypeSelect.property("value");</p>
+<p class="p1"><span class="Apple-converted-space">                </span>const selectedValue = d3.select(this).property("value");</p>
+<p class="p1"><span class="Apple-converted-space">                </span>update(selectedType, selectedValue);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>document.getElementById('loading-indicator').style.display = 'none';</p>
+<p class="p1"><span class="Apple-converted-space">            </span>d3.select("#visualization svg").style("display", "block");</p>
+<p class="p2"><span class="Apple-converted-space">            </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span>populateFilterValues("Country");</p>
+<p class="p1"><span class="Apple-converted-space">            </span>update("Country", "All Countries");</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>} catch (error) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>console.error("Failed to initialize app:", error);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>document.getElementById('loading-indicator').innerText = `Error loading data from Airtable. Please check your API Key and Base/Table IDs. Details: ${error.message}`;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>initializeApp();</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function wrap(text, width) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>text.each(function() {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>var text = d3.select(this), words = text.text().split(/\s+/).reverse(), word, line = [], lineNumber = 0, lineHeight = 1.1, y = text.attr("y"), dy = parseFloat(text.attr("dy") || 0), tspan = text.text(null).append("tspan").attr("x", 0).attr("y", y).attr("dy", dy + "em");</p>
+<p class="p1"><span class="Apple-converted-space">            </span>while (word = words.pop()) {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>line.push(word);</p>
+<p class="p1"><span class="Apple-converted-space">                </span>tspan.text(line.join(" "));</p>
+<p class="p1"><span class="Apple-converted-space">                </span>if (tspan.node().getComputedTextLength() &gt; width) {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>line.pop();</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>tspan.text(line.join(" "));</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>line = [word];</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>tspan = text.append("tspan").attr("x", 0).attr("y", y).attr("dy", ++lineNumber * lineHeight + dy + "em").text(word);</p>
+<p class="p1"><span class="Apple-converted-space">                </span>}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1">&lt;/script&gt;</p>
+<p class="p1">&lt;/body&gt;</p>
+<p class="p1">&lt;/html&gt;</p>
+</body>
+</html>
